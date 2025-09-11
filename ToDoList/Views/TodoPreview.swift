@@ -2,44 +2,46 @@ import SwiftUI
 
 struct TodoPreview: View {
     @State var todo: Todo
+    @State var showCompletedButton: Bool = true
     var body: some View {
         VStack () {
             HStack{
-                Button(action: {
-                    withAnimation() {
-                        todo.completed.toggle()
+                if showCompletedButton {
+                    Button(action: {
+                        withAnimation() {
+                            todo.completed.toggle()
+                        }
+                    }) {
+                        Image(systemName: todo.completed ? "checkmark.circle.fill" : "circle")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundStyle(.orange)
+                            .frame(width: 24, height: 48)
                     }
-                }) {
-                    Image(systemName: todo.completed ? "checkmark.circle.fill" : "circle")
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundStyle(.orange)
-                        .frame(width: 25)
                 }
-                .padding(.trailing, 10)
                 Text(todo.title)
-                    .font(.title2)
+                    .font(.system(size:22))
                     .strikethrough(todo.completed)
-                    .foregroundStyle(todo.completed ? .gray : .primary)
+                    .foregroundStyle(todo.completed ? .secondary : .primary)
                 Spacer()
                 
             }
             HStack {
                 VStack(alignment: .leading) {
                     Text(todo.description)
-                        .font(.callout)
+                        .font(.system(size:16))
                         .strikethrough(todo.completed)
-                        .foregroundStyle(todo.completed ? .gray : .primary)
+                        .foregroundStyle(todo.completed ? .secondary : .primary)
+                        .padding(.bottom, 5)
                     
                     Text(todo.getForattedCreatedAt())
-                        .font(.callout)
-                        .foregroundStyle(.gray)
+                        .font(.system(size:16))
+                        .foregroundStyle(.secondary)
                 }
-                .padding(.leading, 45)
+                .padding(.leading, showCompletedButton ? 34 : 0)
                 Spacer()
             }
         }
-        .padding(.horizontal)
     }
 }
 
