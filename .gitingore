@@ -1,0 +1,4 @@
+*.pbxproj
+*.xcodeproj
+ToSoList/Models/Todo.swift
+
