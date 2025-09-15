@@ -9,9 +9,10 @@ import SwiftUI
 
 @main
 struct ToDoListApp: App {
+    @StateObject var vm: ToDoViewModel = .init()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(vm: vm)
         }
     }
 }

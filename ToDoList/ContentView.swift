@@ -8,17 +8,14 @@
 import SwiftUI
 
 struct ContentView: View {
+    @ObservedObject var vm: ToDoViewModel
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack{
+            MainView(vm: vm)
         }
-        .padding()
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(vm: .init())
 }

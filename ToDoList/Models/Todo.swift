@@ -17,6 +17,15 @@ struct Todo: Codable, Hashable {
         case userId
     }
     
+    init() {
+        self.id = 0
+        self.title = ""
+        self.description = ""
+        self.completed = false
+        self.createdAt = Date()
+        self.userId = 0
+    }
+    
     init(id: Int, title: String, description: String, completed: Bool, createdAt: Date, userId: Int) {
         self.id = id
         self.title = title

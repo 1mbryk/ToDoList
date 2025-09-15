@@ -8,11 +8,10 @@
 import SwiftUI
 
 struct MainView: View {
-    @State var todos: [Todo]?
-    @State var searchedTodos: [Todo]?
+    @ObservedObject var vm: ToDoViewModel
+    
     @State var searchedText:String = ""
-    @State var selectedTodo: Todo?
-    @State var showSelectedTodo: Bool = false
+    @State var isNavigationPresent: Bool = false
     
     var header: some View {
         HStack {
@@ -40,7 +39,15 @@ struct MainView: View {
         HStack (alignment: .top) {
             HStack{
                 TextField(text: $searchedText) {
-                        Text("Search")
+                    Text("Search")
+                }
+                if !searchedText.isEmpty {
+                    Button(action: {searchedText = ""}) {
+                        Image(systemName: "multiply.circle.fill")
+                            .scaledToFit()
+                            .foregroundStyle(.gray)
+                        
+                    }
                 }
             }
             .padding(.horizontal, 15)
@@ -61,13 +68,12 @@ struct MainView: View {
             Spacer()
                 .frame(width: 68)
             Spacer()
-            if searchedText.isEmpty {
-                Text("\((todos ?? []).count) Tasks")
-            } else {
-                Text("\((searchedTodos ?? []).count) Tasks")
-            }
+            Text("\((searchedText.isEmpty ? vm.todos : vm.searchedTodos).count) Tasks")
             Spacer()
-            Button(action: {}) {
+            Button(action: {
+                vm.selectTodo(id: 0, isNewTodo: true)
+                self.isNavigationPresent.toggle()
+            }) {
                 Image(systemName: "square.and.pencil")
                     .resizable()
                     .scaledToFit()
@@ -86,36 +92,45 @@ struct MainView: View {
             VStack () {
                 Spacer()
                     .frame(height: 124)
-                if todos != nil && !todos!.isEmpty {
-                    if let todos = (searchedText.isEmpty) ? todos : searchedTodos {
+                if vm.isContentEmpty() {
+                    emptyView
+                } else {
                     ScrollView {
-                        ForEach(todos, id: \.self) { todo in
+                        ForEach(searchedText.isEmpty ? vm.todos : vm.searchedTodos, id: \.self) { todo in
                             TodoPreview(todo: todo, showCompletedButton: true)
                                 .contextMenu{
+                                    Button(action: {
+                                        vm.selectTodo(id: todo.id, isNewTodo: false)
+                                        isNavigationPresent.toggle()
+                                    }) {
+                                        Text("Edit")
+                                        Image(systemName: "square.and.pencil")
+                                    }
                                     Button(action: {}) {
-                                        
+                                        Text("Share")
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                    Button(role: .destructive, action: {}) {
+                                        Text("Delete")
+                                        Image(systemName: "trash")
                                     }
                                 } preview: {
                                     TodoPreview(todo: todo, showCompletedButton: false)
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .frame(width: 320)
-                                    .frame(maxHeight: 106)
-                                    .padding()
-                                    .background(Color(uiColor: .darkGray))
-                                    .foregroundStyle(.white)
+                                        .frame(width: 320)
+                                        .frame(maxHeight: 106)
+                                        .padding()
                                 }
                                 .onTapGesture {
-                                    
+                                    vm.selectTodo(id: todo.id, isNewTodo: false)
+                                    isNavigationPresent.toggle()
                                 }
                             Divider()
                         }
                     }
                     .padding(.horizontal, 20)
-
-                }} else {
-                    emptyView
                 }
-                
+                Spacer()
+                    .frame(height: 49)
             }
             
             // Overlay
@@ -128,54 +143,16 @@ struct MainView: View {
         }
         .onChange(of: searchedText) {
             // Search functionality
+            vm.searchTodos(keyword: searchedText)
         }
         .onAppear {
             // Initializition
+            vm.fetchTodos()
         }
+        .navigationDestination(isPresented: $isNavigationPresent, destination: {TodoView(vm: vm )})
     }
 }
 
 #Preview {
-    MainView(todos: [
-        Todo(
-            id: 1,
-            title: "Купить молоко",
-            description: "Не забыть взять 2 литра",
-            completed: false,
-            createdAt: Date(),
-            userId: 101
-        ),
-        Todo(
-            id: 2,
-            title: "Проверить почту",
-            description: "Ответить на важные письма",
-            completed: true,
-            createdAt: Date().addingTimeInterval(-3600), // час назад
-            userId: 101
-        ),
-        Todo(
-            id: 3,
-            title: "Сделать зарядку",
-            description: "10 минут растяжки",
-            completed: false,
-            createdAt: Date().addingTimeInterval(-86400), // день назад
-            userId: 102
-        ),
-        Todo(
-            id: 4,
-            title: "Прочитать книгу",
-            description: "Хотя бы 20 страниц",
-            completed: false,
-            createdAt: Date().addingTimeInterval(-172800), // 2 дня назад
-            userId: 103
-        ),
-        Todo(
-            id: 5,
-            title: "Написать заметку",
-            description: "Идея для side-проекта",
-            completed: true,
-            createdAt: Date().addingTimeInterval(-5400), // 1.5 часа назад
-            userId: 101
-        )
-    ])
+    MainView(vm: ToDoViewModel())
 }
