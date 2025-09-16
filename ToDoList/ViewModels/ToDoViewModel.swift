@@ -42,7 +42,7 @@ class ToDoViewModel: ObservableObject {
         }
         
         for todo in todos {
-            let entity = todo.toEntity(context: context)
+            _ = todo.toEntity(context: context)
         }
         
         do {
