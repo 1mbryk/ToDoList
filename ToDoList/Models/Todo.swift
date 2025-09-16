@@ -1,4 +1,5 @@
 import Foundation
+import CoreData
 
 struct Todo: Codable, Hashable {
     let id: Int
@@ -39,6 +40,18 @@ struct Todo: Codable, Hashable {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "dd/MM/YY"
         return dateFormatter.string(from: createdAt)
+    }
+    
+    func toEntity(context: NSManagedObjectContext) -> TodoEntity {
+        let entity = TodoEntity(context: context)
+        entity.id = Int64(id)
+        entity.title = title
+        entity.todoDescription = description
+        entity.completed = completed
+        entity.createdAt = createdAt
+        entity.userId = Int64(userId)
+        return entity
+        
     }
     
     init(from decoder: any Decoder) throws {

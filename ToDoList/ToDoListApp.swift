@@ -9,7 +9,14 @@ import SwiftUI
 
 @main
 struct ToDoListApp: App {
-    @StateObject var vm: ToDoViewModel = .init()
+    
+    let persistenceController = PersistenceController.shared
+    @StateObject var vm: ToDoViewModel
+    
+    init() {
+        let context = persistenceController.container.viewContext
+        _vm = StateObject(wrappedValue: .init(context: context))
+    }
     var body: some Scene {
         WindowGroup {
             ContentView(vm: vm)

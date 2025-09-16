@@ -17,5 +17,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(vm: .init())
+    ContentView(vm: .init(context: PersistenceController.shared.container.viewContext))
 }

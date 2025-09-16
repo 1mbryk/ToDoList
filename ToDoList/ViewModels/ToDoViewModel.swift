@@ -1,13 +1,59 @@
 import Foundation
 import SwiftUI
+import CoreData
 
 @MainActor
 class ToDoViewModel: ObservableObject {
+    private let context: NSManagedObjectContext
+    private var todoEntities: [TodoEntity] = []
     let httpManager: HTTPManager = .init()
     @Published var todos: [Todo] = []
     @Published var searchedTodos: [Todo] = []
     @Published var isNewTodo: Bool = false
     @Published var selectedTodo: Todo?
+    
+    
+    init(context: NSManagedObjectContext) {
+        self.context = context
+        loadTodosFromCoreDate()
+        fetchTodos()
+    }
+    
+    private func loadTodosFromCoreDate() {
+        let request: NSFetchRequest<TodoEntity> = TodoEntity.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "createdAt", ascending: true)]
+        
+        do {
+            let entities = try context.fetch(request)
+            self.todoEntities = entities
+            
+            self.todos = entities.map({ entity in
+                entity.toModel()
+            })
+        } catch {
+            print("❌ Error (\(#function)): Failed to fetch from Core Data")
+            print(error.localizedDescription)
+        }
+    }
+    
+    private func saveTodos() {
+        for entity in todoEntities {
+            context.delete(entity)
+        }
+        
+        for todo in todos {
+            let entity = todo.toEntity(context: context)
+        }
+        
+        do {
+            try context.save()
+            print("✅ Saved todos in background")
+
+        } catch {
+            print("❌ Error (\(#function)): Failed to save to Core Data")
+            print(error.localizedDescription)
+        }
+    }
     
     func fetchTodos() {
         if !todos.isEmpty { return }
@@ -21,6 +67,7 @@ class ToDoViewModel: ObservableObject {
                 let todosResponse = try JSONDecoder().decode(TodoResponse.self, from: data)
                 DispatchQueue.main.async {
                     self.todos = todosResponse.todos
+                    self.saveTodos()
                 }
             } catch  {
                 print("❌ Error (\(#function)): Something wrong with decoding data")
@@ -69,6 +116,8 @@ class ToDoViewModel: ObservableObject {
         }
         selectedTodo = nil
         isNewTodo = false
+        
+        saveTodos()
     }
     
     func isContentEmpty() -> Bool {

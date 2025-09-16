@@ -36,7 +36,7 @@ struct TodoView: View {
 }
 
 private struct TodoViewPreview: View {
-    @StateObject var vm: ToDoViewModel = .init()
+    @StateObject var vm: ToDoViewModel = .init(context: PersistenceController.shared.container.viewContext)
     var body: some View {
         TodoView(vm: vm)
     }

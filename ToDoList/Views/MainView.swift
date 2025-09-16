@@ -147,12 +147,13 @@ struct MainView: View {
         }
         .onAppear {
             // Initializition
-            vm.fetchTodos()
+//            vm.fetchTodos()
         }
         .navigationDestination(isPresented: $isNavigationPresent, destination: {TodoView(vm: vm )})
     }
 }
 
+import CoreData
 #Preview {
-    MainView(vm: ToDoViewModel())
+    MainView(vm: ToDoViewModel(context: PersistenceController.shared.container.viewContext))
 }
